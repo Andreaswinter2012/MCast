@@ -41,7 +41,7 @@ def netip():
 
 def search(ip, port):
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client.settimeout(0.2)
+    client.settimeout(0.5)
     try:
         client.connect((ip, port))
         client.send(b'name')
@@ -122,7 +122,7 @@ def screenshare():
         if "x11" in display:
             ffmpeg = subprocess.Popen(["ffmpeg", "-f", "x11grab", "-i", ":0.0", "-an", "-vcodec", "libx264", "-preset","ultrafast", "-tune", "zerolatency", "-crf", "28", "-g", "15", "-f", "hls", "-hls_time", "1", "-hls_list_size", "3", "-hls_flags", "delete_segments", str(tmp+"/stream.m3u8")], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         os.chdir(tmp)
-        cast = subprocess.Popen(["python3", "-m", "RangeHTTPServer", "1234"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        cast = subprocess.Popen([sys.executable, "-m", "RangeHTTPServer", "1234"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         return "http://"+address+":1234/stream.m3u8"
 
 def webfilemaneger():
@@ -181,7 +181,7 @@ def mediacast(filepath=None):
         file = filepath[index + 1:]
         os.chdir(filedir)
         if system == "linux":
-            cast = subprocess.Popen(["python3", "-m", "RangeHTTPServer", "1234"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+            cast = subprocess.Popen([sys.executable, "-m", "RangeHTTPServer", "1234"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         if system == "win32":
             cast = subprocess.Popen([
             "python", "-c",
@@ -211,6 +211,8 @@ def streamcast(streamurl=None):
 address = netip()
 index = address.rfind('.')
 net = address[:index + 1]
+if system == "android":
+    subprocess.run(["termux-wake-lock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 if len(sys.argv) >= 3:
     autotime = False
     if "--time" in sys.argv:
@@ -245,6 +247,8 @@ if len(sys.argv) >= 3:
         else:
             input("Press enter to disconnect")
         disconnect("stream")
+    if system == "android":
+        subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 else:
     if "--web" in sys.argv:
         webui = True
@@ -259,6 +263,8 @@ else:
             
             if not receivers:
                 put_text("No receivers found")
+                if system == "android":
+                    subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return
                 
             if mode == "Screenshare":
@@ -270,6 +276,8 @@ else:
                 actions(buttons=["Disconnect"])
                 disconnect("screenshare")
                 put_text("Exit")
+                if system == "android":
+                    subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 os._exit(0)
             if mode == "Media cast":
                 receiver = actions("Select TV", buttons=receivers)
@@ -280,6 +288,8 @@ else:
                 actions(buttons=["Disconnect"])
                 disconnect("media")
                 put_text("Exit")
+                if system == "android":
+                    subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 os._exit(0)
             if mode == "Stream cast":
                 receiver = actions("Select TV", buttons=receivers)
@@ -290,6 +300,8 @@ else:
                 actions(buttons=["Disconnect"])
                 disconnect("stream")
                 put_text("Exit")
+                if system == "android":
+                    subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 os._exit(0)
 
         if system == "android":
@@ -307,6 +319,8 @@ else:
             
         if not receivers:
             print("No receivers found")
+            if system == "android":
+                subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             sys.exit()
             
         if mode == "1":
@@ -333,3 +347,5 @@ else:
                 sys.stdin.flush()
             input("Press enter to disconnect")
             disconnect("stream")
+        if system == "android":
+                subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
