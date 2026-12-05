@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcast-sender"
+version = "1.0.0"
+description = "Mcast sender"
+requires-python = ">=3.8"
+dependencies = [
+    "pywebio",
+    "rangehttpserver",
+]
+
+[project.scripts]
+mcast-sender = "mcast_sender.main:main"
+

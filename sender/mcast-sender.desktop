@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mcast Sender
+Exec=mcast-sender --web
+Icon=mcast-sender
+Categories=AudioVideo;Network;
+Terminal=false
+

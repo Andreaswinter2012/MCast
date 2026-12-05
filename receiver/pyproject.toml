@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcast-receiver"
+version = "1.0.0"
+description = "Mcast receiver"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+mcast-receiver = "mcast_receiver.main:main"
+

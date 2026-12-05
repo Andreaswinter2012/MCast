@@ -1,0 +1,47 @@
+#!/bin/bash
+set -e
+if [[ -d "/data/data/com.termux" ]]; then
+    if ! command -v python3; then
+        pkg update && pkg install -y python3
+    fi
+fi
+
+if [[ -d "/data/data/com.termux" ]]; then
+    python3 -m pip install .
+else
+    if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+        export PATH="$HOME/.local/bin:$PATH"
+        if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+        fi
+        if [[ -f "$HOME/.zshrc" ]] && ! grep -q '\.local/bin' "$HOME/.zshrc" 2>/dev/null; then
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
+        fi
+        echo "Added '~/.local/bin' to path"
+    fi
+    python3 -m pip list | grep "file-picker-py" || python3 -m pip install --user --break-system-packages file-picker-py || python3 -m pip install --user file-picker-py
+    python3 -m pip install --user --break-system-packages . || python3 -m pip install --user .
+fi
+
+if [[ -d "/data/data/com.termux" ]]; then
+    mkdir -p "$HOME/.shortcuts"
+    echo -e "#!/bin/bash\npython3 \$PREFIX/bin/mcast-sender" > "$HOME/.shortcuts/Mcast-Sender.sh"
+    chmod +x "$HOME/.shortcuts/Mcast-Sender.sh"
+    echo -e "#!/bin/bash\npython3 \$PREFIX/bin/mcast-sender --web" > "$HOME/.shortcuts/Mcast-Sender-web.sh"
+    chmod +x "$HOME/.shortcuts/Mcast-Sender-web.sh"
+else
+    mkdir -p ~/.local/share/applications ~/.local/share/icons/hicolor/256x256/apps
+    cp icon.png ~/.local/share/icons/hicolor/256x256/apps/mcast-sender.png
+    cp mcast-sender.desktop ~/.local/share/applications/
+    sed -i "s|^Icon=.*|Icon=$HOME/.local/share/icons/hicolor/256x256/apps/mcast-sender.png|" ~/.local/share/applications/mcast-sender.desktop
+    sed -i "s|^Exec=.*|Exec=\"$HOME/.local/bin/mcast-sender\" --web|" ~/.local/share/applications/mcast-sender.desktop
+fi
+if [[ "$1" == "autostart" ]]; then
+    shift
+    if [[ -d "/data/data/com.termux" ]]; then
+        echo "mcast-sender $*" >> "$PREFIX/etc/bash.bashrc"
+    else
+        echo "mcast-sender $*" >> "$HOME/.bashrc"
+    fi
+fi
+

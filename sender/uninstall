@@ -1,0 +1,12 @@
+#!/bin/bash
+python3 -m pip uninstall -y mcast-sender --break-system-packages || python3 -m pip uninstall -y mcast-sender
+if [[ -d "/data/data/com.termux" ]]; then
+	rm -f "$HOME/.shortcuts/Mcast-Sender.sh"
+    rm -f "$HOME/.shortcuts/Mcast-Sender-web.sh"
+	sed -i '/^mcast-sender/d' "$PREFIX/etc/bash.bashrc"
+else
+	rm -f ~/.local/share/applications/mcast-sender.desktop
+	rm -f ~/.local/share/icons/hicolor/256x256/apps/mcast-sender.png
+	[[ -f "$HOME/.bashrc" ]] && sed -i '/^mcast-sender/d' "$HOME/.bashrc"  
+    [[ -f "$HOME/.zshrc" ]] && sed -i '/^mcast-sender/d' "$HOME/.zshrc"
+fi

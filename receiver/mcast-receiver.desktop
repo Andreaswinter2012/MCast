@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mcast Receiver
+Exec=mcast-receiver
+Icon=/home/user/.local/share/icons/hicolor/256x256/apps/mcast-receiver.png
+Categories=AudioVideo;Network;
+Terminal=true
+

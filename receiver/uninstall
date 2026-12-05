@@ -1,0 +1,12 @@
+#!/bin/bash
+python3 -m pip uninstall -y mcast-receiver --break-system-packages || python3 -m pip uninstall -y mcast-receiver
+if [[ -d "/data/data/com.termux" ]]; then
+    rm -f "$HOME/.shortcuts/Mcast-Receiver.sh"
+    [[ -f "$PREFIX/etc/bash.bashrc" ]] && sed -i '/^mcast-receiver/d' "$PREFIX/etc/bash.bashrc"
+else
+    rm -f ~/.local/share/applications/mcast-receiver.desktop
+    rm -f ~/.local/share/icons/hicolor/256x256/apps/mcast-receiver.png
+    [[ -f "$HOME/.bashrc" ]] && sed -i '/^mcast-receiver/d' "$HOME/.bashrc"
+    [[ -f "$HOME/.zshrc" ]] && sed -i '/^mcast-receiver/d' "$HOME/.zshrc"
+fi
+
