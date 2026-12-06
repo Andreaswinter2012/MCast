@@ -31,14 +31,20 @@ if os.name == "posix":
     else:
         system = "linux"
 
+class QuietServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    allow_reuse_address = True
+
+    def handle_error(self, request, client_address):
+        pass
+
 class QuietHandler(RangeRequestHandler):
     def log_message(self, format, *args):
         pass
 
+
 def httpserver(directory, port=1234):
     os.chdir(directory)
-    ThreadedServer = type('ThreadedServer', (socketserver.ThreadingMixIn, socketserver.TCPServer), {'allow_reuse_address': True})
-    httpd = ThreadedServer(('0.0.0.0', port), QuietHandler)
+    httpd = QuietServer(('0.0.0.0', port), QuietHandler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     return httpd
