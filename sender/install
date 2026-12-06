@@ -7,6 +7,7 @@ if [[ -d "/data/data/com.termux" ]]; then
 fi
 
 if [[ -d "/data/data/com.termux" ]]; then
+    pkg install termux-api -y
     python3 -m pip install .
 else
     if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
@@ -44,4 +45,3 @@ if [[ "$1" == "autostart" ]]; then
         echo "mcast-sender $*" >> "$HOME/.bashrc"
     fi
 fi
-
