@@ -33,7 +33,7 @@ if os.name == "posix":
 
 class QuietServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True
-
+    daemon_threads = True
     def handle_error(self, request, client_address):
         pass
 
